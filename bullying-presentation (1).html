@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>בריונות ברשת – יש משהו שצריך לדבר עליו</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&family=Rubik:ital,wght@0,400;0,700;0,900;1,700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink:    #0d0d0d;
+      --white:  #ffffff;
+      --lime:   #c8f135;
+      --coral:  #ff5c5c;
+      --sky:    #3de0f5;
+      --violet: #7b5cf0;
+      --orange: #ff8c00;
+      --card:   rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.13);
+    }
+
+    .reveal {
+      font-family: 'Heebo', sans-serif;
+      direction: rtl;
+      background: #0d0d0d;
+    }
+    .reveal .slides { text-align: right; }
+    .reveal .slides section { padding: 0; height: 100%; width: 100%; box-sizing: border-box; }
+    .reveal h1, .reveal h2, .reveal h3 {
+      font-family: 'Rubik', sans-serif;
+      text-align: right;
+      margin: 0 0 0.3em;
+      line-height: 1.1;
+      text-shadow: none;
+    }
+    .reveal p, .reveal ul, .reveal li { text-align: right; }
+    .reveal ul { padding-right: 0; padding-left: 0; list-style: none; }
+    .reveal .progress { background: rgba(255,255,255,0.08); height: 5px; }
+    .reveal .progress span { background: var(--lime); }
+    .reveal .controls button { color: var(--lime); }
+    .reveal .slide-number { color: rgba(255,255,255,0.3); font-size: 0.5em; }
+
+    /* ── LAYOUT ── */
+    .inner {
+      width: 100%; height: 100vh;
+      box-sizing: border-box;
+      padding: 3em 4em;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .content { position: relative; z-index: 1; }
+
+    /* ── BLOBS ── */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── SHARED ATOMS ── */
+    .slide-label {
+      font-size: 0.58em; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--lime); margin-bottom: 0.5em;
+    }
+    .big-h {
+      font-family: 'Rubik', sans-serif; font-weight: 900;
+      font-size: 2.3em; color: var(--white);
+      line-height: 1.08; margin: 0 0 0.55em;
+    }
+    .callout {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--lime);
+      border-radius: 0 10px 10px 0;
+      padding: 0.8em 1.2em;
+      color: rgba(255,255,255,0.88);
+      font-size: 1.15em; line-height: 1.7;
+      margin-bottom: 0.6em;
+    }
+    .note { font-size: 1em; color: rgba(255,255,255,0.38); margin-top: 0.7em; }
+
+    /* ══ SLIDE 1 – COVER ══ */
+    .s-cover { background: #0d0d0d; }
+    .s-cover .b1 { width:550px;height:550px;background:var(--violet);top:-140px;left:-160px; }
+    .s-cover .b2 { width:380px;height:380px;background:var(--sky);bottom:-90px;right:-90px; }
+    .cover-tag {
+      display:inline-block;
+      background:var(--lime);color:var(--ink);
+      font-family:'Rubik',sans-serif;font-weight:900;
+      font-size:0.62em;letter-spacing:0.12em;text-transform:uppercase;
+      padding:0.3em 1.1em;border-radius:30px;margin-bottom:0.9em;
+    }
+    .cover-h1 {
+      font-family:'Rubik',sans-serif;font-weight:900;
+      font-size:3.3em;color:var(--white);line-height:1.05;margin:0 0 0.3em;
+    }
+    .cover-h1 em { color:var(--lime);font-style:normal; }
+    .cover-sub { color:rgba(255,255,255,0.5);font-size:1.15em;font-weight:300;margin:0; }
+    .cover-deco {
+      position:absolute;left:3.5em;top:50%;transform:translateY(-50%);
+      font-size:8em;opacity:0.08;pointer-events:none;
+    }
+
+    /* ══ SLIDE 2 – מה קרה ══ */
+    .s-happened { background:#111; }
+    .s-happened .b1 { width:420px;height:420px;background:var(--lime);top:-110px;right:-130px;opacity:.13; }
+
+    /* ══ SLIDE 3 – סטיקר ══ */
+    .s-sticker { background:#0f0f1a; }
+    .s-sticker .b1 { width:500px;height:500px;background:var(--violet);bottom:-160px;left:-140px; }
+    .card-grid {
+      display:grid;grid-template-columns:1fr 1fr;gap:0.7em;margin-top:0.7em;
+    }
+    .fc {
+      background:var(--card);border:1px solid var(--border);
+      border-radius:14px;padding:0.9em 1.1em;
+    }
+    .fc-icon { font-size:1.5em;display:block;margin-bottom:0.3em; }
+    .fc-title { font-family:'Rubik',sans-serif;font-weight:700;color:var(--white);font-size:1em;display:block; }
+    .fc-body { color:rgba(255,255,255,0.65);font-size:1em;line-height:1.5;margin-top:0.2em;display:block; }
+
+    /* ══ SLIDE 4 – זו בריונות (RED) ══ */
+    .s-alert { background:#130505; }
+    .s-alert .b1 { width:650px;height:650px;background:var(--coral);top:-220px;right:-220px;opacity:.28; }
+    .badge-alert {
+      display:inline-flex;align-items:center;gap:0.4em;
+      background:var(--coral);color:var(--white);
+      font-weight:900;font-size:0.65em;padding:0.32em 1em;
+      border-radius:30px;margin-bottom:0.6em;
+    }
+    .def-strip {
+      background:rgba(255,92,92,0.1);border:1px solid rgba(255,92,92,0.28);
+      border-radius:10px;padding:0.75em 1.1em;
+      color:rgba(255,255,255,0.88);font-size:1.1em;line-height:1.65;margin-bottom:0.7em;
+    }
+    .check-list { list-style:none;padding:0; }
+    .check-list li {
+      display:flex;align-items:flex-start;gap:0.55em;
+      font-size:1.1em;color:rgba(255,255,255,0.83);
+      padding:0.33em 0;border-bottom:1px solid rgba(255,255,255,0.06);
+    }
+    .check-list li:last-child { border-bottom:none; }
+    .chk { color:var(--coral);flex-shrink:0; }
+
+    /* ══ SLIDE 5 – רגש ══ */
+    .s-feels { background:#080d12; }
+    .s-feels .b1 { width:420px;height:420px;background:var(--sky);top:-100px;left:-100px;opacity:.19; }
+    .scenario {
+      background:rgba(61,224,245,0.07);border:1px solid rgba(61,224,245,0.18);
+      border-radius:12px;padding:0.85em 1.15em;
+      color:rgba(255,255,255,0.82);font-size:1.1em;line-height:1.7;
+      font-style:italic;margin-bottom:0.7em;
+    }
+    .feel-grid { display:grid;grid-template-columns:1fr 1fr;gap:0.5em; }
+    .feel-pill {
+      background:var(--card);border:1px solid var(--border);
+      border-radius:50px;padding:0.45em 0.9em;
+      font-size:1.05em;color:rgba(255,255,255,0.82);
+      display:flex;align-items:center;gap:0.5em;
+    }
+    .strong-line {
+      color:var(--sky);font-weight:700;font-size:1.15em;
+      text-align:center;margin-top:0.75em;
+    }
+
+    /* ══ SLIDE 6 – תפקידים ══ */
+    .s-roles { background:#080a14; }
+    .s-roles .b1 { width:480px;height:480px;background:var(--violet);top:-130px;right:-110px;opacity:.2; }
+    .roles-4 { display:grid;grid-template-columns:repeat(4,1fr);gap:0.65em;margin-top:0.7em; }
+    .role-tile {
+      background:var(--card);border:1px solid var(--border);
+      border-radius:14px;padding:1em 0.7em;text-align:center;
+    }
+    .rt-emoji { font-size:1.7em;display:block;margin-bottom:0.3em; }
+    .rt-name { font-family:'Rubik',sans-serif;font-weight:700;font-size:0.92em;color:var(--white);display:block; }
+    .rt-desc { font-size:0.82em;color:rgba(255,255,255,0.55);margin-top:0.2em;display:block;line-height:1.4; }
+    .warn-strip {
+      background:rgba(255,140,0,0.1);border:1px solid rgba(255,140,0,0.22);
+      border-radius:8px;padding:0.55em 1em;
+      color:var(--orange);font-size:1.05em;font-weight:600;
+      margin-top:0.65em;text-align:center;
+    }
+
+    /* ══ SLIDE 7 – תירוצים ══ */
+    .s-excuses { background:#0f0f0f; }
+    .s-excuses .b1 { width:380px;height:380px;background:var(--orange);bottom:-100px;left:-80px;opacity:.18; }
+    .excuse {
+      background:var(--card);border:1px solid var(--border);
+      border-radius:12px;padding:0.7em 1.1em;margin-bottom:0.48em;font-size:1.1em;
+    }
+    .exc-q { color:rgba(255,255,255,0.52);font-style:italic;margin-bottom:0.2em; }
+    .exc-a { color:var(--lime);font-weight:700; }
+
+    /* ══ SLIDE 8 – חוק ══ */
+    .s-law { background:#0a0a18; }
+    .s-law .b1 { width:500px;height:500px;background:var(--violet);bottom:-160px;right:-150px;opacity:.18; }
+    .law-card {
+      background:var(--card);border:1px solid var(--border);
+      border-radius:12px;padding:0.7em 1em;margin-bottom:0.48em;
+      display:flex;align-items:flex-start;gap:0.8em;font-size:1.1em;
+    }
+    .lc-icon { font-size:1.4em;flex-shrink:0; }
+    .lc-title { font-weight:700;color:var(--white);margin-bottom:0.18em; }
+    .lc-body { color:rgba(255,255,255,0.65);line-height:1.5; }
+    .red-note {
+      background:rgba(255,92,92,0.09);border:1px solid rgba(255,92,92,0.22);
+      border-radius:8px;padding:0.55em 1em;
+      color:var(--coral);font-size:1.05em;font-weight:600;margin-top:0.5em;
+    }
+
+    /* ══ SLIDE 9 – 105 ══ */
+    .s-105 { background:#040c14; }
+    .s-105 .b1 { width:600px;height:600px;background:var(--sky);top:-200px;left:-200px;opacity:.16; }
+    .layout-row { display:flex;align-items:center;gap:3.5em;height:100vh;padding:3em 4em;box-sizing:border-box;position:relative;z-index:1; }
+    .hero-col { flex-shrink:0;text-align:center; }
+    .hero-num {
+      font-family:'Rubik',sans-serif;font-weight:900;
+      font-size:7.5em;color:var(--sky);line-height:1;
+      text-shadow:0 0 80px rgba(61,224,245,0.45);display:block;
+    }
+    .hero-sub { font-size:0.72em;color:rgba(255,255,255,0.4);margin-top:0.3em; }
+    .info-col { flex:1; }
+    .info-col h2 { font-size:1.55em;color:var(--white);margin-bottom:0.5em; }
+    .when-list { list-style:none;padding:0; }
+    .when-list li {
+      display:flex;gap:0.6em;align-items:flex-start;
+      padding:0.38em 0;font-size:1.1em;color:rgba(255,255,255,0.85);
+      border-bottom:1px solid rgba(255,255,255,0.07);
+    }
+    .when-list li:last-child { border-bottom:none; }
+    .dot { color:var(--coral);flex-shrink:0; }
+    .tip {
+      background:rgba(61,224,245,0.07);border:1px solid rgba(61,224,245,0.18);
+      border-radius:8px;padding:0.52em 0.9em;
+      font-size:1em;color:rgba(255,255,255,0.8);
+      margin-top:0.6em;line-height:1.5;
+    }
+
+    /* ══ SLIDE 10 – עכשיו ══ */
+    .s-now { background:#0a1008; }
+    .s-now .b1 { width:400px;height:400px;background:var(--lime);top:-100px;right:-120px;opacity:.13; }
+    .step-list { list-style:none;padding:0;margin-top:0.5em; }
+    .step-item {
+      display:flex;align-items:flex-start;gap:0.9em;
+      padding:0.65em 0;font-size:1.1em;color:rgba(255,255,255,0.85);
+      border-bottom:1px solid rgba(255,255,255,0.07);
+    }
+    .step-item:last-child { border-bottom:none; }
+    .snum {
+      width:1.7em;height:1.7em;background:var(--lime);color:var(--ink);
+      border-radius:50%;display:flex;align-items:center;justify-content:center;
+      font-weight:900;font-size:0.88em;flex-shrink:0;
+    }
+    .promise { font-family:'Rubik',sans-serif;font-weight:700;font-size:0.95em;color:var(--lime);margin-top:0.85em;text-align:center; }
+
+    /* ══ SLIDE 11 – מה מבקשים ══ */
+    .s-ask { background:#0d0814; }
+    .s-ask .b1 { width:500px;height:500px;background:var(--violet);bottom:-160px;left:-140px;opacity:.2; }
+    .ask-card {
+      background:var(--card);border:1px solid var(--border);
+      border-radius:14px;padding:0.85em 1.15em;margin-bottom:0.52em;
+      display:flex;align-items:center;gap:0.9em;font-size:1.1em;
+    }
+    .ask-icon { font-size:1.6em;flex-shrink:0; }
+    .ask-title { font-weight:700;color:var(--white);display:block;margin-bottom:0.18em; }
+    .ask-body { color:rgba(255,255,255,0.65);font-size:1em; }
+    .nojudge { text-align:center;font-size:0.97em;color:rgba(255,255,255,0.3);margin-top:0.6em;letter-spacing:0.07em; }
+
+    /* ══ SLIDE 12 – עזרה ══ */
+    .s-help { background:#080d12; }
+    .s-help .b1 { width:420px;height:420px;background:var(--sky);top:-100px;left:-100px;opacity:.17; }
+    .hl-grid { display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.72em;margin-top:0.7em; }
+    .hl-tile {
+      background:var(--card);border:1px solid var(--border);
+      border-radius:14px;padding:1em 1.1em;text-align:center;
+    }
+    .hl-num { font-family:'Rubik',sans-serif;font-weight:900;font-size:2em;display:block;line-height:1.1; }
+    .hl-name { font-weight:700;font-size:1.05em;color:var(--white);display:block;margin-top:0.2em; }
+    .hl-desc { font-size:0.95em;color:rgba(255,255,255,0.5);margin-top:0.18em;line-height:1.4;display:block; }
+    .t-lime  { border-color:rgba(200,241,53,0.3);  } .t-lime  .hl-num { color:var(--lime);  }
+    .t-coral { border-color:rgba(255,92,92,0.3);   } .t-coral .hl-num { color:var(--coral); }
+    .t-sky   { border-color:rgba(61,224,245,0.3);  } .t-sky   .hl-num { color:var(--sky);   }
+    .t-viol  { border-color:rgba(123,92,240,0.3);  } .t-viol  .hl-num { color:#a78df7;      }
+
+    /* ══ SLIDE 13 – OUTRO ══ */
+    .s-outro { background:#0d0d0d; }
+    .s-outro .b1 { width:600px;height:600px;background:var(--lime);  top:-200px;right:-200px;opacity:.16; }
+    .s-outro .b2 { width:420px;height:420px;background:var(--violet);bottom:-130px;left:-120px;opacity:.2; }
+    .outro-wrap {
+      width:100%;height:100vh;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      text-align:center;position:relative;z-index:1;padding:2em;box-sizing:border-box;
+    }
+    .outro-eye { font-size:0.62em;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--lime);margin-bottom:0.8em; }
+    .outro-q { font-family:'Rubik',sans-serif;font-weight:900;font-size:2.9em;color:var(--white);line-height:1.12;margin-bottom:0.5em; }
+    .outro-q em { color:var(--lime);font-style:normal; }
+    .outro-sub { font-size:1.05em;color:rgba(255,255,255,0.42);max-width:520px;line-height:1.65; }
+  </style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+  <!-- 1 COVER -->
+  <section class="s-cover">
+    <div class="inner">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="content">
+        <div class="cover-tag">כיתה י׳ · שיחת כיתה</div>
+        <div class="cover-h1">יש משהו<br>שצריך <em>לדבר</em> עליו</div>
+        <p class="cover-sub">בריונות ברשת – מה קרה ומה אנחנו עושים עם זה</p>
+      </div>
+      <div class="cover-deco">💬</div>
+    </div>
+  </section>
+
+  <!-- 2 מה קרה -->
+  <section class="s-happened">
+    <div class="inner">
+      <div class="blob b1"></div>
+      <div class="content">
+        <div class="slide-label">01 / מה קרה</div>
+        <div class="big-h">שמנו את זה<br>על השולחן</div>
+        <div class="callout">
+          בקבוצת הוואטסאפ של הכיתה הופצו סטיקרים שנוצרו על תלמידים מהכיתה.<br>
+          <strong>אנחנו כאן כדי לדבר על זה – בפתיחות ובכבוד.</strong>
+        </div>
+        <p style="color:rgba(255,255,255,0.55);font-size:0.97em;line-height:1.6;">זה לא שיעור תיאורטי. זה קרה כאן, בינינו.<br>אנחנו לא כאן להאשים – אנחנו כאן להבין.</p>
+        <p class="note">⚠️ לא יוזכרו שמות. השיחה הזו היא שלנו כקבוצה.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 סטיקר -->
+  <section class="s-sticker">
+    <div class="inner">
+      <div class="blob b1"></div>
+      <div class="content">
+        <div class="slide-label">02 / זה רק סטיקר?</div>
+        <div class="big-h">נראה קטן.<br>אבל זה ממש לא.</div>
+        <div class="card-grid">
+          <div class="fc"><span class="fc-icon">😂</span><span class="fc-title">נראה מצחיק</span><span class="fc-body">הצחוק הוא על חשבון מישהו שלא בחר בכך</span></div>
+          <div class="fc"><span class="fc-icon">🚀</span><span class="fc-title">מתפשט תוך שניות</span><span class="fc-body">פורוורד, קבוצות, סקרינשוט – אין לך שליטה</span></div>
+          <div class="fc"><span class="fc-icon">♾️</span><span class="fc-title">נשאר ברשת לנצח</span><span class="fc-body">גם אחרי שמוחקים – מישהו כבר שמר</span></div>
+          <div class="fc"><span class="fc-icon">👥</span><span class="fc-title">קהל ענק</span><span class="fc-body">לא ידיד אחד ראה – עשרות ראו בו-זמנית</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 זו בריונות -->
+  <section class="s-alert">
+    <div class="inner">
+      <div class="blob b1"></div>
+      <div class="content">
+        <div class="badge-alert">⚠️ חשוב להבין</div>
+        <div class="big-h" style="color:var(--white);">זו לא בדיחה.<br>זו בריונות ברשת.</div>
+        <div class="def-strip"><strong>בריונות ברשת</strong> = פגיעה מכוונת, חוזרת, באמצעות טכנולוגיה, כשלנפגע קשה להגן על עצמו.</div>
+        <p style="color:rgba(255,255,255,0.65);font-size:0.93em;margin-bottom:0.45em;">הפצת סטיקרים עונה על <strong>כל ארבעת</strong> הקריטריונים:</p>
+        <ul class="check-list">
+          <li><span class="chk">✓</span><strong>כוונת פגיעה</strong> – הסטיקר נוצר על מישהו ספציפי</li>
+          <li><span class="chk">✓</span><strong>חזרתיות</strong> – הוא ממשיך להתפשט גל אחרי גל</li>
+          <li><span class="chk">✓</span><strong>חוסר אונים</strong> – הנפגע לא יכול לעצור את ההפצה</li>
+          <li><span class="chk">✓</span><strong>קהל רחב</strong> – כולם רואים, כולם שותפים</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 רגש -->
+  <section class="s-feels">
+    <div class="inner">
+      <div class="blob b1"></div>
+      <div class="content">
+        <div class="slide-label">03 / הצד השני</div>
+        <div class="big-h">מה מרגיש מי<br>שהסטיקר עליו?</div>
+        <div class="scenario">תחשבו רגע: אתם נכנסים לכיתה בבוקר ויודעים שכולם ראו סטיקר עליכם. אתם מסתכלים סביב ותוהים – מי צחק? מי שלח הלאה? מי עוד יראה?</div>
+        <div class="feel-grid">
+          <div class="feel-pill">😰 בושה ורצון להיעלם</div>
+          <div class="feel-pill">😶 פחד לפתוח את הטלפון</div>
+          <div class="feel-pill">🤢 חרדה – מי עוד ישלח הלאה</div>
+          <div class="feel-pill">😞 אי-אמון בחברי הכיתה</div>
+        </div>
+        <p class="strong-line">הכאב הזה לא נעלם כשמוחקים את הסטיקר.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 תפקידים -->
+  <section class="s-roles">
+    <div class="inner">
+      <div class="blob b1"></div>
+      <div class="content">
+        <div class="slide-label">04 / שרשרת האחריות</div>
+        <div class="big-h">מי היה מעורב?</div>
+        <p style="color:rgba(255,255,255,0.5);font-size:0.93em;">בריונות ברשת היא לא עניין של אחד בלבד.</p>
+        <div class="roles-4">
+          <div class="role-tile"><span class="rt-emoji">🎨</span><span class="rt-name">היוצר</span><span class="rt-desc">יצר את הסטיקר</span></div>
+          <div class="role-tile"><span class="rt-emoji">📤</span><span class="rt-name">המפיץ</span><span class="rt-desc">שלח הלאה לקבוצה</span></div>
+          <div class="role-tile"><span class="rt-emoji">😂</span><span class="rt-name">הצוחק</span><span class="rt-desc">הגיב עם אימוג׳י</span></div>
+          <div class="role-tile"><span class="rt-emoji">🤫</span><span class="rt-name">השותק</span><span class="rt-desc">ראה ולא אמר כלום</span></div>
+        </div>
+        <div class="warn-strip">⚡ כל אחד מהתפקידים האלה מאפשר לתופעה להמשיך</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 תירוצים -->
+  <section class="s-excuses">
+    <div class="inner">
+      <div class="blob b1"></div>
+      <div class="content">
+        <div class="slide-label">05 / האמת מאחורי המשפטים</div>
+        <div class="big-h">"זה רק בדיחה..."</div>
+        <div class="excuse"><div class="exc-q">💬 "הוא לא ראה את זה"</div><div class="exc-a">→ הרשת לא שוכחת. מספיק שמישהו שמר.</div></div>
+        <div class="excuse"><div class="exc-q">💬 "רק העברתי, לא יצרתי"</div><div class="exc-a">→ ההפצה היא חלק מהפגיעה. בלעדיה הסטיקר מת.</div></div>
+        <div class="excuse"><div class="exc-q">💬 "כולם צחקו, לא רק אני"</div><div class="exc-a">→ כשכולם שותקים, אף אחד לא עוצר.</div></div>
+        <div class="excuse"><div class="exc-q">💬 "הוא בסדר, אנחנו חברים"</div><div class="exc-a">→ הנפגע הוא זה שמחליט – לא אתם.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 חוק -->
+  <section class="s-law">
+    <div class="inner">
+      <div class="blob b1"></div>
+      <div class="content">
+        <div class="slide-label">06 / מה אומר החוק</div>
+        <div class="big-h">זו לא רק בעיה<br>מוסרית – זו עבירה.</div>
+        <div class="law-card"><span class="lc-icon">📜</span><div><div class="lc-title">חוק איסור לשון הרע</div><div class="lc-body">פרסום תוכן הפוגע בשמו הטוב של אדם – כולל ברשת</div></div></div>
+        <div class="law-card"><span class="lc-icon">🔒</span><div><div class="lc-title">חוק הגנת הפרטיות</div><div class="lc-body">שימוש בתמונה של מישהו ללא רשותו</div></div></div>
+        <div class="law-card"><span class="lc-icon">💻</span><div><div class="lc-title">חוק המחשבים</div><div class="lc-body">הפצת תוכן שנוצר לצורך הטרדה – תקף גם לקטינים</div></div></div>
+        <div class="red-note">⚠️ גם מי שרק העביר הלאה עלול להיחשב שותף לעבירה</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 קו 105 -->
+  <section class="s-105">
+    <div class="blob b1" style="position:absolute;"></div>
+    <div class="layout-row">
+      <div class="hero-col">
+        <span class="hero-num">105</span>
+        <div class="hero-sub">זמין 24/7</div>
+      </div>
+      <div class="info-col">
+        <div class="slide-label">07 / קו הסייבר הלאומי</div>
+        <h2>משטרת ישראל –<br>לתלונות על עבירות ברשת</h2>
+        <ul class="when-list">
+          <li><span class="dot">●</span>התוכן ממשיך להתפשט ולא נעצר</li>
+          <li><span class="dot">●</span>יש איומים, סחיטה, או תוכן מיני</li>
+          <li><span class="dot">●</span>הועלו תמונות ללא הסכמה</li>
+          <li><span class="dot">●</span>יודעים מי עשה ורוצים להגיש תלונה</li>
+        </ul>
+        <div class="tip">💡 פנייה ל-105 היא <strong>זכות</strong> – לא "הלשנה".<br>אפשר גם דרך האתר או האפליקציה.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 עכשיו -->
+  <section class="s-now">
+    <div class="inner">
+      <div class="blob b1"></div>
+      <div class="content">
+        <div class="slide-label">08 / מה קורה עכשיו</div>
+        <div class="big-h">בית הספר<br>לא מתעלם.</div>
+        <ul class="step-list">
+          <li class="step-item"><span class="snum">1</span><span>מתקיימות שיחות אישיות עם המעורבים – בשקט ובצנעה</span></li>
+          <li class="step-item"><span class="snum">2</span><span>הצוות החינוכי זמין לכל תלמיד שרוצה לשוחח</span></li>
+          <li class="step-item"><span class="snum">3</span><span>לא יהיה חשיפה פומבית או בושה ברבים</span></li>
+          <li class="step-item"><span class="snum">4</span><span>השיחה הזו – כאן, עכשיו – היא חלק מהתגובה שלנו</span></li>
+        </ul>
+        <p class="promise">המטרה: שכולם ירגישו בטוחים בכיתה הזו. 💚</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 מה מבקשים -->
+  <section class="s-ask">
+    <div class="inner">
+      <div class="blob b1"></div>
+      <div class="content">
+        <div class="slide-label">09 / מה אנחנו מבקשים</div>
+        <div class="big-h">הדלת פתוחה.<br>בלי שיפוטיות.</div>
+        <div class="ask-card"><span class="ask-icon">🙋</span><div><span class="ask-title">אם נפגעת</span><span class="ask-body">אל תשאר עם זה לבד. אפשר לבוא לדבר.</span></div></div>
+        <div class="ask-card"><span class="ask-icon">👀</span><div><span class="ask-title">אם ראית</span><span class="ask-body">גם שתיקה היא בחירה. אפשר לבחור אחרת.</span></div></div>
+        <div class="ask-card"><span class="ask-icon">✋</span><div><span class="ask-title">אם היית מעורב</span><span class="ask-body">יש אפשרות לתקן. הדלת פתוחה.</span></div></div>
+        <p class="nojudge">אין שיפוטיות · יש רצון לפתור</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 עזרה -->
+  <section class="s-help">
+    <div class="inner">
+      <div class="blob b1"></div>
+      <div class="content">
+        <div class="slide-label">10 / איפה אפשר לפנות</div>
+        <div class="big-h">עזרה תמיד<br>זמינה.</div>
+        <div class="hl-grid">
+          <div class="hl-tile t-lime"><span class="hl-num">1201</span><span class="hl-name">ער"ן</span><span class="hl-desc">תמיכה רגשית · 24/7 · אנונימי</span></div>
+          <div class="hl-tile t-coral"><span class="hl-num">105</span><span class="hl-name">משטרת ישראל – סייבר</span><span class="hl-desc">תלונה על עבירת רשת</span></div>
+          <div class="hl-tile t-sky"><span class="hl-num">🏫</span><span class="hl-name">היועצת / המחנך</span><span class="hl-desc">שיחה פרטית ובצנעה</span></div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 OUTRO -->
+  <section class="s-outro">
+    <div class="blob b1" style="position:absolute;"></div>
+    <div class="blob b2" style="position:absolute;"></div>
+    <div class="outro-wrap">
+      <div class="outro-eye">שאלה לדיון</div>
+      <div class="outro-q">איזו כיתה<br>אנחנו רוצים<br>להיות?</div>
+      <p class="outro-sub">כיתה שצוחקת על חשבון מישהו – או כיתה שמגינה על כולם?</p>
+    </div>
+  </section>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true, rtl: true, center: false,
+    progress: true, controls: true,
+    slideNumber: 'c/t',
+    transition: 'slide', transitionSpeed: 'default',
+    backgroundTransition: 'fade',
+    width: 1280, height: 720,
+  });
+</script>
+</body>
+</html>
